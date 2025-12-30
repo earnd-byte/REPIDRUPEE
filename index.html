@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RapidRupee Pro | Official 2025</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary: #1e3a8a; --secondary: #3b82f6; --success: #22c55e; --danger: #ef4444; --gold: #f59e0b; --bg: #f8fafc; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; color: #1e293b; user-select: none; }
+        
+        #notification-box { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 10000; width: 90%; max-width: 400px; }
+        .toast { background: white; border-left: 6px solid var(--primary); padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); margin-bottom: 10px; display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 13px; animation: slideDown 0.4s ease forwards; }
+        @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+
+        .page { display: none; padding: 15px; max-width: 480px; margin: auto; animation: fadeIn 0.4s ease; padding-bottom: 100px; }
+        .active { display: block !important; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .header { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; padding: 45px 20px; border-radius: 0 0 50px 50px; text-align: center; position: relative; }
+        .settings-btn { position: absolute; top: 25px; right: 25px; font-size: 20px; cursor: pointer; color: white; }
+        
+        .balance-card { background: white; text-align: center; padding: 30px; border-radius: 30px; margin-top: -60px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border: 1px solid #e2e8f0; }
+        .card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin: 15px 0; border: 1px solid #e2e8f0; }
+        .input-field { width: 100%; padding: 16px; border: 1.5px solid #e2e8f0; border-radius: 12px; box-sizing: border-box; margin-bottom: 12px; outline: none; font-size: 14px; }
+        
+        button { width: 100%; padding: 16px; border-radius: 15px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 14px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+
+        .comm-table { width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 10px; }
+        .comm-table th, .comm-table td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; }
+        
+        .history-list { margin-top: 15px; max-height: 150px; overflow-y: auto; background: #fafafa; border-radius: 10px; padding: 5px; }
+        .hist-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; font-size: 11px; }
+        
+        .copy-box { background: #f1f5f9; padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #cbd5e1; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="notification-box"></div>
+
+    <div id="login-page" class="page active">
+        <div class="header"><h2>RapidRupee Pro</h2><p>Sign In</p></div>
+        <div class="card" style="margin-top:-30px;">
+            <input type="number" id="l-user" class="input-field" placeholder="Mobile Number">
+            <input type="password" id="l-pass" class="input-field" placeholder="Password">
+            <button class="btn-primary" onclick="loginUser()">LOGIN</button>
+            <p onclick="showPage('signup-page')" style="text-align:center; margin-top:15px; font-size:13px; color:var(--secondary); cursor:pointer;">New? <b>Create Account</b></p>
+        </div>
+    </div>
+
+    <div id="signup-page" class="page">
+        <div class="header"><h2>Register</h2><p>Get Rs 200 Reward</p></div>
+        <div class="card" style="margin-top:-30px;">
+            <input type="number" id="s-phone" class="input-field" placeholder="Mobile Number">
+            <input type="password" id="s-pass" class="input-field" placeholder="Password (Min 6)">
+            <button class="btn-primary" onclick="signupUser()">REGISTER & CLAIM RS 200</button>
+            <button class="btn-outline" onclick="showPage('login-page')" style="margin-top:10px;">Back</button>
+        </div>
+    </div>
+
+    <div id="dashboard-page" class="page">
+        <div class="header">
+            <i class="fas fa-cog settings-btn" onclick="showPage('settings-page')"></i>
+            <h2 id="user-display">03XXXXXXXXX</h2>
+        </div>
+        <div class="balance-card">
+            <div style="font-size:11px; font-weight:bold; color:#64748b;">TOTAL BALANCE</div>
+            <div style="font-size:35px; font-weight:800; color:var(--primary); margin:5px 0;">Rs <span id="balance">0.00</span></div>
+            <div style="color:var(--gold); font-weight:bold; font-size:12px;" id="active-plan-badge">FREE USER</div>
+        </div>
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:20px;">
+            <button class="btn-primary" onclick="showPage('deposit-page')">DEPOSIT</button>
+            <button class="btn-primary" onclick="showPage('withdraw-page')">WITHDRAW</button>
+        </div>
+        <button class="btn-success" style="margin-top:12px;" onclick="handleTaskOpen()">DAILY EARNING TASK</button>
+        <button class="btn-outline" style="margin-top:10px; background:white;" onclick="showPage('invite-page')">INVITE & EARN REWARDS</button>
+        
+        <h3 style="margin-top:25px; font-size:16px;">VIP Investment Plans</h3>
+        <div id="plans-container"></div>
+    </div>
+
+    <div id="settings-page" class="page">
+        <div class="header"><h3>Settings</h3></div>
+        <div class="card" style="margin-top:-30px;">
+            <h4>Update Password</h4>
+            <input type="password" id="old-pass" class="input-field" placeholder="Old Password">
+            <input type="password" id="new-pass" class="input-field" placeholder="New Password">
+            <button class="btn-primary" onclick="changePass()">SUBMIT CHANGE</button>
+            <hr style="margin:20px 0; border:0.5px solid #eee;">
+            <button onclick="logout()" style="background:var(--danger); color:white;">LOGOUT ACCOUNT</button>
+            <button class="btn-outline" onclick="showPage('dashboard-page')" style="margin-top:10px;">BACK</button>
+        </div>
+    </div>
+
+    <div id="invite-page" class="page">
+        <div class="header"><h3>Invite Friends</h3></div>
+        <div class="card" style="margin-top:-30px;">
+            <h4 style="color:var(--primary); font-size:14px;">Invite Commission Rates</h4>
+            <table class="comm-table">
+                <tr><th>Plan Name</th><th>Commission</th></tr>
+                <tr><td>VIP 1</td><td>Rs 100</td></tr>
+                <tr><td>VIP 2</td><td>Rs 300</td></tr>
+                <tr><td>VIP 3</td><td>Rs 400</td></tr>
+                <tr><td>VIP 4</td><td>Rs 600</td></tr>
+                <tr><td>VIP 5</td><td>Rs 800</td></tr>
+                <tr><td>VIP 6</td><td>Rs 1200</td></tr>
+                <tr><td>VIP 7</td><td>Rs 2000</td></tr>
+            </table>
+            
+            <div style="background:#f0f7ff; padding:15px; border-radius:15px; border:2px dashed var(--secondary); text-align:center; margin-top:15px;">
+                <p style="font-size:11px;">Your Referral Link:</p>
+                <div id="ref-link" style="font-size:10px; word-break:break-all; background:white; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:10px;">...</div>
+                <button class="btn-primary" onclick="copyRef()">COPY LINK</button>
+            </div>
+            <button class="btn-outline" onclick="showPage('dashboard-page')" style="margin-top:15px;">BACK</button>
+        </div>
+    </div>
+
+    <div id="task-page" class="page">
+        <div class="header"><h3>Daily Task</h3></div>
+        <div class="card" style="margin-top:-30px; text-align:center;">
+            <div dir="rtl" style="font-size:16px; background:#fffbeb; padding:15px; border-radius:15px; line-height:1.6; color:#92400e; text-align:right;">
+                ایک دفعہ کا ذکر ہے کہ ایک محنتی کسان اپنے کھیتوں میں کام کرتا تھا۔ اس نے ہمیشہ سچائی اور محنت کو اپنا راستہ بنایا۔ آپ بھی اپنی محنت جاری رکھیں اور 10 سیکنڈ تک اس کہانی کو مکمل پڑھیں۔
+            </div>
+            <div id="timer" style="font-size:40px; font-weight:bold; color:var(--danger); margin:15px 0;">10s</div>
+            <button id="claim-btn" class="btn-success" style="display:none;" onclick="claimReward()">COLLECT PROFIT</button>
+            <button class="btn-outline" onclick="showPage('dashboard-page')" style="margin-top:10px;">CANCEL</button>
+        </div>
+    </div>
+
+    <div id="deposit-page" class="page">
+        <div class="header"><h3>Deposit</h3></div>
+        <div class="card" style="margin-top:-30px;">
+            <p style="font-size:12px;">Admin Account (Copy Number):</p>
+            <div class="copy-box">
+                <b id="admin-num-display">03075999299</b>
+                <button onclick="copyAdmin()" style="width:auto; padding:5px 10px;">COPY</button>
+            </div>
+            <input type="text" id="d-tid" class="input-field" placeholder="Enter Transaction TID">
+            <button class="btn-primary" onclick="submitTID()">SUBMIT TID</button>
+            <div id="deposit-hist-list" class="history-list"></div>
+            <button class="btn-outline" onclick="showPage('dashboard-page')" style="margin-top:10px;">BACK</button>
+        </div>
+    </div>
+
+    <div id="withdraw-page" class="page">
+        <div class="header"><h3>Withdraw</h3></div>
+        <div class="card" style="margin-top:-30px;">
+            <div style="background:#fff1f2; color:var(--danger); padding:10px; border-radius:10px; font-size:11px; margin-bottom:10px; border:1px solid #fecaca;">
+                3% Tax | 24h Duration | Min Rs 500
+            </div>
+            <input type="text" id="w-name" class="input-field" placeholder="Account Name">
+            <input type="number" id="w-num" class="input-field" placeholder="Account Number">
+            <input type="number" id="w-amt" class="input-field" placeholder="Amount (Min 500)">
+            <button class="btn-primary" onclick="requestWithdraw()">WITHDRAW NOW</button>
+            <div id="withdraw-hist-list" class="history-list"></div>
+            <button class="btn-outline" onclick="showPage('dashboard-page')" style="margin-top:10px;">BACK</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, set, get, update, onValue, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAprYaoQWt_t4_4uwzba3FY8xQLXqi47Q8",
+            authDomain: "repidrupee.firebaseapp.com",
+            databaseURL: "https://repidrupee-default-rtdb.firebaseio.com",
+            projectId: "repidrupee",
+            appId: "1:403143903222:web:283d4813ec781c9c36e9d7"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const VIP_PLANS = [
+            { name: "VIP 1", price: 1000, daily: 80 }, { name: "VIP 2", price: 2500, daily: 210 },
+            { name: "VIP 3", price: 3500, daily: 290 }, { name: "VIP 4", price: 8000, daily: 410 },
+            { name: "VIP 5", price: 20000, daily: 710 }, { name: "VIP 6", price: 40000, daily: 1500 },
+            { name: "VIP 7", price: 60000, daily: 2500 }
+        ];
+
+        window.notify = (m, t='danger') => {
+            const b = document.getElementById('notification-box');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = m;
+            toast.style.borderLeftColor = t==='success'?'#22c55e':'#ef4444';
+            b.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        };
+
+        window.loginUser = () => {
+            const ph = document.getElementById('l-user').value.trim();
+            const ps = document.getElementById('l-pass').value.trim();
+            if(!ph || !ps) return notify("Details enter karein!");
+            signInWithEmailAndPassword(auth, ph+"@rapid.com", ps).catch(() => notify("Login Failed!"));
+        };
+
+        window.signupUser = async () => {
+            const ph = document.getElementById('s-phone').value.trim();
+            const ps = document.getElementById('s-pass').value.trim();
+            if(ph.length < 11 || ps.length < 6) return notify("Incorrect Phone or Password!");
+            try {
+                const r = await createUserWithEmailAndPassword(auth, ph+"@rapid.com", ps);
+                await set(ref(db, 'Users/'+r.user.uid), { phone: ph, balance: 200, plan: "Free", lastTask: 0 });
+            } catch(e) { notify("Signup Error!"); }
+        };
+
+        onAuthStateChanged(auth, u => {
+            if(u) { sync(u.uid); renderPlans(); showPage('dashboard-page'); }
+            else { showPage('login-page'); }
+        });
+
+        function sync(uid) {
+            onValue(ref(db, 'Users/'+uid), s => {
+                const d = s.val();
+                if(d) {
+                    document.getElementById('balance').innerText = d.balance.toFixed(2);
+                    document.getElementById('active-plan-badge').innerText = d.plan.toUpperCase() + " USER";
+                    document.getElementById('user-display').innerText = d.phone;
+                    document.getElementById('ref-link').innerText = window.location.origin + "/?ref=" + d.phone;
+                }
+            });
+            onValue(ref(db, 'History/'+uid), s => {
+                let dH = ""; let wH = "";
+                s.forEach(i => {
+                    const v = i.val();
+                    const h = `<div class="hist-item"><span>${v.tid || 'Rs '+v.amount}</span><b>${v.status}</b></div>`;
+                    if(v.type==='Deposit') dH = h + dH; if(v.type==='Withdraw') wH = h + wH;
+                });
+                document.getElementById('deposit-hist-list').innerHTML = dH || "No History";
+                document.getElementById('withdraw-hist-list').innerHTML = wH || "No History";
+            });
+        }
+
+        window.changePass = async () => {
+            const op = document.getElementById('old-pass').value;
+            const np = document.getElementById('new-pass').value;
+            if(!op || !np) return notify("Both fields are required!");
+            try {
+                const cred = EmailAuthProvider.credential(auth.currentUser.email, op);
+                await reauthenticateWithCredential(auth.currentUser, cred);
+                await updatePassword(auth.currentUser, np);
+                notify("Password Updated Successfully!", "success");
+            } catch(e) { notify("Incorrect Old Password!"); }
+        };
+
+        window.handleTaskOpen = () => {
+            showPage('task-page');
+            let sec = 10;
+            const t = setInterval(() => {
+                sec--; document.getElementById('timer').innerText = sec+"s";
+                if(sec <= 0) { clearInterval(t); document.getElementById('claim-btn').style.display='block'; }
+            }, 1000);
+        };
+
+        window.claimReward = async () => {
+            const uid = auth.currentUser.uid;
+            const s = await get(ref(db, 'Users/'+uid));
+            const u = s.val();
+            if(u.plan === "Free") return notify("Pehle VIP Plan khareedein!", "danger");
+            if(Date.now() - (u.lastTask || 0) < 86400000) return notify("Task already done. Wait 24h.");
+            
+            const p = VIP_PLANS.find(x => x.name.toUpperCase() === u.plan.toUpperCase());
+            await update(ref(db, 'Users/'+uid), { balance: u.balance + p.daily, lastTask: Date.now() });
+            notify("Profit Added!", "success");
+            showPage('dashboard-page');
+            document.getElementById('claim-btn').style.display='none';
+        };
+
+        window.submitTID = async () => {
+            const tid = document.getElementById('d-tid').value.trim();
+            if(tid.length < 11) return notify("Invalid TID!");
+            await push(ref(db, 'History/'+auth.currentUser.uid), { type:'Deposit', tid, status:'Processing' });
+            notify("TID Submitted!", "success");
+        };
+
+        window.renderPlans = () => {
+            let h = "";
+            VIP_PLANS.forEach(p => {
+                h += `<div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div><b>${p.name} - Rs ${p.price}</b><br><small>Daily Rs ${p.daily}</small></div>
+                    <button class="btn-primary" style="width:auto; padding:8px 15px;" onclick="showPage('deposit-page')">BUY</button>
+                </div>`;
+            });
+            document.getElementById('plans-container').innerHTML = h;
+        };
+
+        window.showPage = id => { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); };
+        window.copyAdmin = () => { navigator.clipboard.writeText("03075999299"); notify("Number Copied!", "success"); };
+        window.copyRef = () => { navigator.clipboard.writeText(document.getElementById('ref-link').innerText); notify("Link Copied!", "success"); };
+        window.logout = () => signOut(auth);
+    </script>
+</body>
+</html>
